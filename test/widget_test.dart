@@ -76,9 +76,10 @@ void main() {
     await pumpReadingHubAndWaitForShelf(tester, savedFiles: <File>[file], previewFileSize: 32 * 1024 * 1024 + 1);
     final tile = find.widgetWithText(ListTile, 'large booklet');
     expect(tile, findsOneWidget);
-    await tester.tap(tile);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
+    // Tap the title rather than the whole ListTile so the gesture lands
+    // on the primary action area even on wide test viewports.
+    await tester.tap(find.text('large booklet'));
+    await tester.pumpAndSettle();
 
     expect(
       find.text('This PDF is larger than 32 MB and cannot be previewed in the offline shelf.'),
