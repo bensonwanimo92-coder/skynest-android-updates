@@ -78,11 +78,12 @@ void main() {
     expect(tile, findsOneWidget);
     // Tap the title rather than the whole ListTile so the gesture lands
     // on the primary action area even on wide test viewports.
-    await tester.tap(find.text('large booklet'));
+    await tester.tap(find.byTooltip('Open offline booklet'));
     await tester.pumpAndSettle();
 
+    expect(find.text('PDF too large to preview'), findsOneWidget);
     expect(
-      find.text('This PDF is larger than 32 MB and cannot be previewed in the offline shelf.'),
+      find.text('This PDF is larger than 32 MB and cannot be previewed inside SkyNest. Try a smaller file.'),
       findsOneWidget,
     );
   });

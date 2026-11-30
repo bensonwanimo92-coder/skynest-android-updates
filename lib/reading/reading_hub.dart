@@ -87,8 +87,20 @@ class _ReadingHubScreenState extends State<ReadingHubScreen> {
       final size = await _storage.fileSize(file);
       if (size > _maxOfflinePreviewBytes) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('This PDF is larger than 32 MB and cannot be previewed in the offline shelf.')),
+          await showDialog<void>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: const Text('PDF too large to preview'),
+              content: const Text(
+                'This PDF is larger than 32 MB and cannot be previewed inside SkyNest. Try a smaller file.',
+              ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('OK'),
+                ),
+              ],
+            ),
           );
         }
         return;
@@ -462,7 +474,21 @@ class _ReadingHubScreenState extends State<ReadingHubScreen> {
             ..._offlineFiles.map((file) => Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
               leading: const Icon(Icons.picture_as_pdf_rounded), title: Text(_offlineTitle(file), maxLines: 2, overflow: TextOverflow.ellipsis),
               subtitle: const Text('Saved on this device · PDF'),
-              trailing: IconButton(tooltip: 'Remove offline booklet', onPressed: () => _deleteOfflineFile(file), icon: const Icon(Icons.delete_outline_rounded)),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  IconButton(
+                    tooltip: 'Open offline booklet',
+                    onPressed: () => _readOfflineFile(file),
+                    icon: const Icon(Icons.open_in_new_rounded),
+                  ),
+                  IconButton(
+                    tooltip: 'Remove offline booklet',
+                    onPressed: () => _deleteOfflineFile(file),
+                    icon: const Icon(Icons.delete_outline_rounded),
+                  ),
+                ],
+              ),
               onTap: () => _readOfflineFile(file),
             ))),
           Text('Explore the shelf', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
