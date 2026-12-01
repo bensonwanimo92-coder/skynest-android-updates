@@ -76,9 +76,9 @@ void main() {
     await pumpReadingHubAndWaitForShelf(tester, savedFiles: <File>[file], previewFileSize: 32 * 1024 * 1024 + 1);
     final tile = find.widgetWithText(ListTile, 'large booklet');
     expect(tile, findsOneWidget);
-    // Tap the title rather than the whole ListTile so the gesture lands
-    // on the primary action area even on wide test viewports.
-    await tester.tap(find.byTooltip('Open offline booklet'));
+    // Tap the actual icon target instead of the Tooltip wrapper, whose
+    // center can differ from the IconButton hit-test region in test viewports.
+    await tester.tap(find.byIcon(Icons.open_in_new_rounded));
     await tester.pumpAndSettle();
 
     expect(find.text('PDF too large to preview'), findsOneWidget);
