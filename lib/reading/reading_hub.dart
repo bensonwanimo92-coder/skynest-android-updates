@@ -79,7 +79,7 @@ class _ReadingHubScreenState extends State<ReadingHubScreen> {
 
   Future<void> _readOfflineFile(File file) async {
     try {
-      if (!await file.exists()) {
+      if (!await _storage.fileExists(file)) {
         await _refreshOfflineFiles();
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This offline file is no longer available.')));
         return;

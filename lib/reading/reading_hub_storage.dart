@@ -16,6 +16,9 @@ class ReadingHubStorage {
   /// allocating a large fixture on the test runner's filesystem.
   Future<int> fileSize(File file) => file.length();
 
+  /// Exposes existence checks so offline-preview widget tests can avoid real I/O.
+  Future<bool> fileExists(File file) => file.exists();
+
   Future<Directory> directory() async {
     final provider = directoryProvider;
     final target = provider != null

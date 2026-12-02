@@ -78,7 +78,9 @@ void main() {
     expect(tile, findsOneWidget);
     // Tap the actual icon target instead of the Tooltip wrapper, whose
     // center can differ from the IconButton hit-test region in test viewports.
-    final openButton = find.descendant(of: tile, matching: find.byIcon(Icons.open_in_new_rounded));
+    final openIcon = find.descendant(of: tile, matching: find.byIcon(Icons.open_in_new_rounded));
+    expect(openIcon, findsOneWidget);
+    final openButton = find.ancestor(of: openIcon, matching: find.byType(IconButton));
     expect(openButton, findsOneWidget);
     await tester.tap(openButton);
     await tester.pumpAndSettle();
@@ -109,6 +111,9 @@ class _FakeReadingHubStorage extends ReadingHubStorage {
 
   final List<File> files;
   final int? previewFileSize;
+
+  @override
+  Future<bool> fileExists(File file) async => files.any((saved) => saved.path == file.path);
 
   @override
   Future<List<File>> listPdfs() async => files;

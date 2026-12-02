@@ -5,6 +5,20 @@ import 'package:chuka/reading/reading_hub_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('fileExists reports whether an offline file is present', () async {
+    final root = await Directory.systemTemp.createTemp('skynest-reading-exists-');
+    addTearDown(() async {
+      if (await root.exists()) await root.delete(recursive: true);
+    });
+    final existing = File('${root.path}${Platform.pathSeparator}saved.pdf');
+    final missing = File('${root.path}${Platform.pathSeparator}missing.pdf');
+    await existing.writeAsBytes(Uint8List.fromList('%PDF-1.4 test'.codeUnits));
+    final storage = ReadingHubStorage(directoryProvider: () async => root);
+
+    expect(await storage.fileExists(existing), isTrue);
+    expect(await storage.fileExists(missing), isFalse);
+  });
+
   test('offline shelf lists PDFs newest first without including other files', () async {
     final root = await Directory.systemTemp.createTemp('skynest-reading-order-');
     addTearDown(() async {
