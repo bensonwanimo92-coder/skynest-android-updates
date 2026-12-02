@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:chuka/main.dart';
 import 'package:chuka/reading/reading_hub.dart';
@@ -104,6 +105,92 @@ void main() {
     await tester.scrollUntilVisible(historyBooklet, 240, scrollable: find.byType(Scrollable).first);
     expect(historyBooklet, findsOneWidget);
   });
+
+  group('Pamphlet PDF Downloads export', () {
+    final validPdf = Uint8List.fromList(
+      <int>[0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x37],
+    );
+
+    test('sanitizes the title and passes valid PDF bytes to the writer', () async {
+      String? savedName;
+      Uint8List? savedBytes;
+
+      await savePamphletPdfToDownloads(
+        title: ' Monthly Rent Reminder / July 2026 ',
+        bytes: validPdf,
+        writer: ({required String name, required Uint8List bytes}) async {
+          savedName = name;
+          savedBytes = bytes;
+        },
+      );
+
+      expect(savedName, 'monthly_rent_reminder_july_2026');
+      expect(savedBytes, same(validPdf));
+    });
+
+    test('uses a safe fallback when the title has no filename characters', () async {
+      String? savedName;
+
+      await savePamphletPdfToDownloads(
+        title: ' — / ',
+        bytes: validPdf,
+        writer: ({required String name, required Uint8List bytes}) async {
+          savedName = name;
+        },
+      );
+
+      expect(savedName, 'skynest_pamphlet');
+    });
+
+    test('limits the filename to 64 characters', () {
+      final title = List<String>.filled(80, 'a').join();
+      expect(buildPamphletPdfFileName(title), hasLength(64));
+    });
+
+    test('rejects non-PDF bytes without calling the Downloads writer', () async {
+      var writerCalled = false;
+
+      await expectLater(
+        savePamphletPdfToDownloads(
+          title: 'Not a PDF',
+          bytes: Uint8List.fromList(<int>[1, 2, 3, 4, 5, 6, 7, 8]),
+          writer: ({required String name, required Uint8List bytes}) async {
+            writerCalled = true;
+          },
+        ),
+        throwsFormatException,
+      );
+
+      expect(writerCalled, isFalse);
+    });
+
+    test('rejects unsupported PDF versions', () async {
+      await expectLater(
+        savePamphletPdfToDownloads(
+          title: 'Unsupported',
+          bytes: Uint8List.fromList(
+            <int>[0x25, 0x50, 0x44, 0x46, 0x2D, 0x33, 0x2E, 0x30],
+          ),
+          writer: ({required String name, required Uint8List bytes}) async {},
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('reports Downloads writer failures to the caller', () async {
+      await expectLater(
+        savePamphletPdfToDownloads(
+          title: 'Rent notice',
+          bytes: validPdf,
+          writer: ({required String name, required Uint8List bytes}) async {
+            throw StateError('Downloads unavailable');
+          },
+        ),
+        throwsA(isA<StateError>()),
+      );
+    });
+  });
+
 }
 
 class _FakeReadingHubStorage extends ReadingHubStorage {
