@@ -78,7 +78,9 @@ void main() {
     expect(tile, findsOneWidget);
     // Tap the actual icon target instead of the Tooltip wrapper, whose
     // center can differ from the IconButton hit-test region in test viewports.
-    await tester.tap(find.byIcon(Icons.open_in_new_rounded));
+    final openButton = find.descendant(of: tile, matching: find.byIcon(Icons.open_in_new_rounded));
+    expect(openButton, findsOneWidget);
+    await tester.tap(openButton);
     await tester.pumpAndSettle();
 
     expect(find.text('PDF too large to preview'), findsOneWidget);
