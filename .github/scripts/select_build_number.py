@@ -7,12 +7,11 @@ import argparse
 import re
 from pathlib import Path
 
-VERSION_NAME = "1.1.3"
 RUN_NUMBER_OFFSET = 2000
 LAST_KNOWN_PRODUCTION_BUILD = 5532
 
-_RELEASE_TAG = re.compile(r"^v?1\\.1\\.3\\+([0-9]+)$")
-_SHOREBIRD_RELEASE = re.compile(r"(?<![0-9.])1\\.1\\.3\\+([0-9]+)(?![0-9])")
+_RELEASE_TAG = re.compile(r"^v?1\.1\.3\+([0-9]+)$")
+_SHOREBIRD_RELEASE = re.compile(r"(?<![0-9.])1\.1\.3\+([0-9]+)(?![0-9])")
 
 
 def parse_published_release_numbers(tags: str) -> set[int]:
