@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 # Shorebird release selection is global to the app and is not atomic. Serialize
 # release builds so parallel commits cannot select the same version number.
@@ -763,15 +764,18 @@ jobs:
           printf '%s\n' "$release_list"
           release_tags_file="$RUNNER_TEMP/skynest-release-tags.txt"
           shorebird_releases_file="$RUNNER_TEMP/skynest-shorebird-releases.txt"
-          # Paginate all non-draft GitHub releases, including published prereleases.
+          artifact_names_file="$RUNNER_TEMP/skynest-artifact-names.txt"
+          # Paginate all non-draft GitHub releases and all prior APK artifacts.
+          # Expired artifact records still reserve their versionCode.
           gh api --paginate --jq '.[] | select(.draft == false) | .tag_name' "repos/${GITHUB_REPOSITORY}/releases" > "$release_tags_file"
+          gh api --paginate --jq '.artifacts[].name' "repos/${GITHUB_REPOSITORY}/actions/artifacts" > "$artifact_names_file"
           printf '%s\n' "$release_list" > "$shorebird_releases_file"
           run_number="${GITHUB_RUN_NUMBER:-}"
           if ! [[ "$run_number" =~ ^[0-9]+$ ]]; then
             echo "::error::GITHUB_RUN_NUMBER is not a valid integer."
             exit 1
           fi
-          build_number="$(python3 .github/scripts/select_build_number.py --run-number "$run_number" --release-tags-file "$release_tags_file" --shorebird-releases-file "$shorebird_releases_file")"
+          build_number="$(python3 .github/scripts/select_build_number.py --run-number "$run_number" --release-tags-file "$release_tags_file" --shorebird-releases-file "$shorebird_releases_file" --artifact-names-file "$artifact_names_file")"
           echo "Selected monotonic unused Android build number: $build_number"
           echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
 
