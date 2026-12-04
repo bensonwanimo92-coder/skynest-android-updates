@@ -22,6 +22,13 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Fail closed until OTA toolchain parity is verified
+        run: |
+          echo "::error::Manual OTA publication is disabled: this workflow still uses an unpinned Flutter channel and Android SDK 34, while the verified production base was built with Flutter 3.47.9, compileSdk 36 and targetSdk 35."
+          echo "::error::The patch path also lacks verified parity for ABI packaging, plugin Gradle configuration, Dart defines and full-release build flags."
+          echo "No Shorebird command was run and no patch was published."
+          exit 1
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
