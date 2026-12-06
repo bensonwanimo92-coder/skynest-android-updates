@@ -5,6 +5,7 @@ import 'calls/skynest_call_screen.dart';
 import 'security/message_encryption.dart';
 import 'security/biometric_security.dart';
 import 'reading/reading_hub.dart';
+import 'navigation/skynest_menu_labels.dart';
 import 'theme/skynest_typography.dart';
 import 'messaging/direct_message_screen.dart';
 import 'settings/sound_settings.dart';
@@ -1326,7 +1327,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _MenuItem('Calendar', Icons.calendar_month, Colors.cyan, const CalendarScreen()),
         _MenuItem('Plans', Icons.assignment_outlined, Colors.indigo, const PlansScreen()),
         _MenuItem('Achievements', Icons.emoji_events_outlined, Colors.amber, const AchievementsScreen()),
-        _MenuItem('Pamphlets', Icons.menu_book_outlined, Colors.brown, const PamphletsScreen()),
+        _MenuItem(tenantNoticeTemplatesMenuLabel, Icons.menu_book_outlined, Colors.brown, const PamphletsScreen()),
         _MenuItem('Reading & media hub', Icons.auto_stories_rounded, Colors.teal, const ReadingHubScreen()),
         _MenuItem('About SkyNest', Icons.movie_creation_outlined, Colors.amber, const SkyNestAboutScreen()),
         _MenuItem('Themes', Icons.palette_outlined, Colors.pink, const ThemesScreen()),
@@ -4775,10 +4776,10 @@ class _PamphletsScreenState extends State<PamphletsScreen> {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return Scaffold(appBar: AppBar(title: const Text('Pamphlets')), body: const EmptyView('Sign in to manage pamphlets.'));
+    if (user == null) return Scaffold(appBar: AppBar(title: const Text(tenantNoticeTemplatesScreenTitle)), body: const EmptyView('Sign in to manage tenant notice templates.'));
     final stream = FirebaseFirestore.instance.collection('pamphlets').where('landlordId', isEqualTo: user.uid).snapshots();
     return Scaffold(
-      appBar: AppBar(title: const Text('Pamphlets')),
+      appBar: AppBar(title: const Text(tenantNoticeTemplatesScreenTitle)),
       floatingActionButton: FloatingActionButton.extended(onPressed: _createPamphlet, icon: const Icon(Icons.add), label: const Text('New pamphlet')),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: stream,
@@ -4795,7 +4796,7 @@ class _PamphletsScreenState extends State<PamphletsScreen> {
           final selectedDocs = filtered.where((doc) => selectedIds.contains(doc.id)).toList();
           return Column(children: [
             Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 4), child: Row(children: [
-              Expanded(child: Text(docs.length.toString() + ' saved pamphlet(s)', style: const TextStyle(fontWeight: FontWeight.w700))),
+              Expanded(child: Text(docs.length.toString() + ' saved notice template(s)', style: const TextStyle(fontWeight: FontWeight.w700))),
               DropdownButton<String>(
                 value: typeFilter,
                 items: const [
@@ -4847,19 +4848,19 @@ class _PamphletsScreenState extends State<PamphletsScreen> {
                       child: Icon(Icons.menu_book_rounded, size: 38, color: Theme.of(context).colorScheme.onPrimaryContainer),
                     ),
                     const SizedBox(height: 16),
-                    Text('Your pamphlet shelf is ready', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800), textAlign: TextAlign.center),
+                    Text(tenantNoticeTemplatesEmptyTitle, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800), textAlign: TextAlign.center),
                     const SizedBox(height: 8),
-                    const Text('Start with four editable templates: rent reminder, house rules, maintenance notice and tenant appreciation. You can also create your own from scratch.', textAlign: TextAlign.center),
+                    const Text(tenantNoticeTemplatesEmptyDescription, textAlign: TextAlign.center),
                     const SizedBox(height: 18),
                     FilledButton.icon(
                       onPressed: _addingStarterPamphlets ? null : _addStarterPamphlets,
                       icon: _addingStarterPamphlets
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.auto_awesome_rounded),
-                      label: Text(_addingStarterPamphlets ? 'Adding templates…' : 'Add 4 starter pamphlets'),
+                      label: Text(_addingStarterPamphlets ? 'Adding templates…' : 'Add 4 starter notices'),
                     ),
                     const SizedBox(height: 8),
-                    TextButton.icon(onPressed: _createPamphlet, icon: const Icon(Icons.add), label: const Text('Create a custom pamphlet')),
+                    TextButton.icon(onPressed: _createPamphlet, icon: const Icon(Icons.add), label: const Text('Create a custom notice')),
                   ],
                 )))
               : ListView.builder(
