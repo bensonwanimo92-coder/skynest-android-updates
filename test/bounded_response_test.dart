@@ -39,6 +39,23 @@ void main() {
     );
   });
 
+
+  test('cancels the response stream immediately after the byte limit is exceeded', () async {
+    final cancelled = Completer<void>();
+    final controller = StreamController<List<int>>(
+      onCancel: () => cancelled.complete(),
+    );
+    final read = readBoundedBytes(controller.stream, maxBytes: 2);
+
+    controller.add(<int>[1, 2, 3]);
+
+    await expectLater(
+      read,
+      throwsA(isA<ResponseSizeLimitException>()),
+    );
+    await cancelled.future.timeout(const Duration(seconds: 1));
+  });
+
   test('requires a positive byte limit', () async {
     await expectLater(
       readBoundedBytes(Stream<List<int>>.empty(), maxBytes: 0),
