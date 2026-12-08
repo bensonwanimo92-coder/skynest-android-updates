@@ -275,7 +275,10 @@ class _ReadingHubScreenState extends State<ReadingHubScreen> {
       if (response.statusCode != HttpStatus.ok) {
         throw HttpException('Reading search returned HTTP ${response.statusCode}.');
       }
-      final bodyBytes = await readBoundedBytes(response, maxBytes: 1024 * 1024);
+      final bodyBytes = await readBoundedBytes(
+        response.timeout(const Duration(seconds: 20)),
+        maxBytes: 1024 * 1024,
+      );
       final body = utf8.decode(bodyBytes);
       final decoded = jsonDecode(body) as Map<String, dynamic>;
       final docs = (decoded['docs'] as List<dynamic>? ?? <dynamic>[])
