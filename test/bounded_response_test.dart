@@ -56,6 +56,20 @@ void main() {
     await cancelled.future.timeout(const Duration(seconds: 1));
   });
 
+  test('cancels a catalogue stream that stops producing data', () async {
+    final cancelled = Completer<void>();
+    final controller = StreamController<List<int>>(
+      onCancel: () => cancelled.complete(),
+    );
+    final bounded = controller.stream.timeout(const Duration(milliseconds: 20));
+
+    await expectLater(
+      readBoundedBytes(bounded, maxBytes: 10),
+      throwsA(isA<TimeoutException>()),
+    );
+    await cancelled.future.timeout(const Duration(seconds: 1));
+  });
+
   test('requires a positive byte limit', () async {
     await expectLater(
       readBoundedBytes(Stream<List<int>>.empty(), maxBytes: 0),
