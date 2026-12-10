@@ -18,6 +18,13 @@ class _FakeLocalAuthentication extends LocalAuthentication {
   Future<bool> isDeviceSupported() async => deviceCredential;
 }
 
+class _UnavailableLocalAuthentication extends LocalAuthentication {
+  @override
+  Future<bool> get canCheckBiometrics async {
+    throw StateError('Biometric service unavailable');
+  }
+}
+
 void main() {
   group('SkyNest App Lock capability detection', () {
     test('supports a biometric-capable device', () async {
@@ -48,6 +55,14 @@ void main() {
           biometricHardware: false,
           deviceCredential: false,
         ),
+      );
+
+      expect(await biometrics.supported, isFalse);
+    });
+
+    test('fails closed when the platform capability check throws', () async {
+      final biometrics = SkyNestBiometrics.forTesting(
+        _UnavailableLocalAuthentication(),
       );
 
       expect(await biometrics.supported, isFalse);
