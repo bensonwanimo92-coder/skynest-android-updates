@@ -108,10 +108,10 @@ TextTheme buildSkyNestTextTheme(ColorScheme scheme) {
     ),
     labelSmall: TextStyle(
       color: secondary,
-      fontSize: 11,
-      height: 1.3,
+      fontSize: 12,
+      height: 1.35,
       fontWeight: FontWeight.w600,
-      letterSpacing: 0.3,
+      letterSpacing: 0.2,
     ),
   );
 }
