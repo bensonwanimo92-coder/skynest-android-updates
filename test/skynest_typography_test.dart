@@ -23,7 +23,10 @@ void main() {
         expect(textTheme.bodyLarge!.fontSize, greaterThanOrEqualTo(16));
         expect(textTheme.bodyMedium!.fontSize, greaterThanOrEqualTo(14));
         expect(textTheme.bodySmall!.fontSize, greaterThanOrEqualTo(12));
-        expect(textTheme.labelSmall!.fontSize, greaterThanOrEqualTo(11));
+        expect(textTheme.labelSmall!.fontSize, 12);
+        expect(textTheme.labelSmall!.height, 1.35);
+        expect(textTheme.labelSmall!.letterSpacing, 0.2);
+        expect(textTheme.labelSmall!.fontWeight, FontWeight.w600);
         expect(textTheme.bodyLarge!.height, greaterThanOrEqualTo(1.45));
         expect(textTheme.bodyMedium!.height, greaterThanOrEqualTo(1.4));
       });
