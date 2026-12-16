@@ -31,6 +31,34 @@ void main() {
         expect(textTheme.bodyMedium!.height, greaterThanOrEqualTo(1.4));
       });
 
+      testWidgets('respects enlarged system text scaling', (tester) async {
+        Future<double> renderedLabelWidth(double scale) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: ThemeData(colorScheme: scheme, textTheme: textTheme),
+              home: MediaQuery(
+                data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+                child: Scaffold(
+                  body: Center(
+                    child: Text(
+                      'Accessible label',
+                      style: textTheme.labelSmall,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          return tester.getSize(find.text('Accessible label')).width;
+        }
+
+        final defaultWidth = await renderedLabelWidth(1.0);
+        final enlargedWidth = await renderedLabelWidth(1.5);
+
+        expect(enlargedWidth, greaterThan(defaultWidth));
+      });
+
       test('uses theme-aware foreground colors in light and dark modes', () {
         expect(textTheme.titleLarge!.color, scheme.onSurface);
         expect(textTheme.bodyLarge!.color, scheme.onSurface);
