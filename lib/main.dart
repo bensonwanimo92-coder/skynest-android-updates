@@ -4884,7 +4884,6 @@ class _PamphletsScreenState extends State<PamphletsScreen> {
                       ),
                     ],
                   ))))
-              )
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 90),
                   itemCount: filtered.length,
