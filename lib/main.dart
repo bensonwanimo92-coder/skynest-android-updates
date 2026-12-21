@@ -56,6 +56,10 @@ typedef PamphletPdfDownloadWriter = Future<void> Function({
   required Uint8List bytes,
 });
 
+/// Starter templates are only offered when the landlord has no saved notices.
+bool shouldOfferPamphletStarterTemplates({required int totalDocuments}) =>
+    totalDocuments == 0;
+
 bool _hasSupportedPamphletPdfHeader(Uint8List bytes) {
   const signature = <int>[0x25, 0x50, 0x44, 0x46, 0x2D];
   if (bytes.length < 8) return false;
@@ -4839,7 +4843,8 @@ class _PamphletsScreenState extends State<PamphletsScreen> {
               ),
             ),
             Expanded(child: filtered.isEmpty
-              ? Center(child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: Column(
+              ? (shouldOfferPamphletStarterTemplates(totalDocuments: docs.length)
+                ? Center(child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
@@ -4863,6 +4868,23 @@ class _PamphletsScreenState extends State<PamphletsScreen> {
                     TextButton.icon(onPressed: _createPamphlet, icon: const Icon(Icons.add), label: const Text('Create a custom notice')),
                   ],
                 )))
+                : Center(child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.filter_alt_off_outlined, size: 42),
+                      const SizedBox(height: 12),
+                      const Text('No notices in this category', style: TextStyle(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 6),
+                      const Text('Your saved notices are still here. Choose All types to see them.', textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
+                      TextButton.icon(
+                        onPressed: () => setState(() { typeFilter = 'all'; selectedIds.clear(); }),
+                        icon: const Icon(Icons.filter_list_off),
+                        label: const Text('Show all notices'),
+                      ),
+                    ],
+                  ))))
+              )
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 90),
                   itemCount: filtered.length,
