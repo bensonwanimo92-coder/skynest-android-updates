@@ -8,6 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('Pamphlet empty-state selection', () {
+    test('offers starter templates only when no notices exist', () {
+      expect(shouldOfferPamphletStarterTemplates(totalDocuments: 0), isTrue);
+      expect(shouldOfferPamphletStarterTemplates(totalDocuments: 1), isFalse);
+      expect(shouldOfferPamphletStarterTemplates(totalDocuments: 4), isFalse);
+    });
+  });
+
   late Directory documentsDirectory;
   late Directory offlineDirectory;
 
