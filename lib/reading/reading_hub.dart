@@ -15,6 +15,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 const int _maxOfflinePreviewBytes = 32 * 1024 * 1024;
 
+const String readingSearchNoResultsMessage =
+    'No matching titles found. Try another title, author or subject.';
+
+@visibleForTesting
+bool shouldShowReadingSearchNoResults(String? error) =>
+    error == readingSearchNoResultsMessage;
+
 class ReadingHubScreen extends StatefulWidget {
   const ReadingHubScreen({super.key, this.offlineDirectoryProvider, this.storage});
 
@@ -289,7 +296,7 @@ class _ReadingHubScreenState extends State<ReadingHubScreen> {
       setState(() {
         _results = docs;
         _searching = false;
-        _searchError = docs.isEmpty ? 'No matching titles found. Try another title, author or subject.' : null;
+        _searchError = docs.isEmpty ? readingSearchNoResultsMessage : null;
       });
     } on ResponseSizeLimitException {
       if (!mounted || !_searchRequestGuard.isCurrent(requestToken)) return;
@@ -569,10 +576,30 @@ class _ReadingHubScreenState extends State<ReadingHubScreen> {
             padding: EdgeInsets.all(22),
             child: Center(child: CircularProgressIndicator()),
           ),
-          if (_searchError != null) Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(_searchError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ),
+          if (shouldShowReadingSearchNoResults(_searchError))
+            Card(
+              margin: const EdgeInsets.only(top: 12),
+              child: ListTile(
+                leading: const Icon(Icons.search_off_rounded),
+                title: const Text('No matching books'),
+                subtitle: const Text('Try another title, author or subject.'),
+                trailing: TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _search.clear();
+                      _results = <_BookResult>[];
+                      _searchError = null;
+                    });
+                  },
+                  child: const Text('Clear'),
+                ),
+              ),
+            )
+          else if (_searchError != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(_searchError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ),
           ..._results.map((book) => Card(
             margin: const EdgeInsets.only(top: 9),
             child: ListTile(
