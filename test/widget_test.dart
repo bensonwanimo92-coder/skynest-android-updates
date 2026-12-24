@@ -16,6 +16,20 @@ void main() {
     });
   });
 
+  group('Reading Hub search empty-state classification', () {
+    test('shows a recoverable empty state only for a successful zero-result search', () {
+      expect(
+        shouldShowReadingSearchNoResults(readingSearchNoResultsMessage),
+        isTrue,
+      );
+      expect(
+        shouldShowReadingSearchNoResults('Search could not connect. Check your internet connection and try again.'),
+        isFalse,
+      );
+      expect(shouldShowReadingSearchNoResults(null), isFalse);
+    });
+  });
+
   late Directory documentsDirectory;
   late Directory offlineDirectory;
 
