@@ -19,6 +19,13 @@ void main() {
         expect(textTheme.bodyMedium!.fontSize, greaterThan(textTheme.bodySmall!.fontSize!));
       });
 
+      test('provides a consistent readable card-title style', () {
+        expect(textTheme.titleMedium!.fontSize, 16);
+        expect(textTheme.titleMedium!.height, 1.35);
+        expect(textTheme.titleMedium!.fontWeight, FontWeight.w600);
+        expect(textTheme.titleMedium!.color, scheme.onSurface);
+      });
+
       test('keeps body and compact label sizes readable', () {
         expect(textTheme.bodyLarge!.fontSize, greaterThanOrEqualTo(16));
         expect(textTheme.bodyMedium!.fontSize, greaterThanOrEqualTo(14));

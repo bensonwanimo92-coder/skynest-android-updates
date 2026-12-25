@@ -530,7 +530,7 @@ class _ReadingHubScreenState extends State<ReadingHubScreen> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                  Text(issue.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(issue.title, style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 4),
                   Text(issue.subtitle, style: Theme.of(context).textTheme.bodySmall),
                   const SizedBox(height: 5),
@@ -637,7 +637,7 @@ class _ReadingHubScreenState extends State<ReadingHubScreen> {
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               leading: CircleAvatar(child: Icon(source.icon)),
-              title: Text(source.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+              title: Text(source.name, style: Theme.of(context).textTheme.titleMedium),
               subtitle: Text(source.description),
               trailing: const Icon(Icons.open_in_new_rounded),
               onTap: () => _openUrl(source.url),
