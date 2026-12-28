@@ -24,7 +24,7 @@ class _FakeLocalAuthentication extends LocalAuthentication {
   @override
   Future<bool> authenticate({
     required String localizedReason,
-    Iterable<AuthMessages> authMessages = const <AuthMessages>[],
+    Iterable<dynamic> authMessages = const <dynamic>[],
     AuthenticationOptions options = const AuthenticationOptions(),
   }) async {
     if (authenticationError case final error?) throw error;
