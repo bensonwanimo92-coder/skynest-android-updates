@@ -1,6 +1,7 @@
 import 'package:chuka/security/biometric_security.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeLocalAuthentication extends LocalAuthentication {
   _FakeLocalAuthentication({
@@ -118,6 +119,72 @@ void main() {
       );
 
       expect(await biometrics.authenticate(), isFalse);
+    });
+  });
+
+  group('SkyNest App Lock preference persistence', () {
+    test('enabling persists only after successful authentication', () async {
+      SharedPreferences.setMockInitialValues({});
+      final biometrics = SkyNestBiometrics.forTesting(
+        _FakeLocalAuthentication(
+          biometricHardware: true,
+          deviceCredential: true,
+          authenticationResult: true,
+        ),
+      );
+
+      expect(await biometrics.enable(), isTrue);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('skynest_biometric_app_lock'), isTrue);
+    });
+
+    test('cancelled enable leaves App Lock disabled', () async {
+      SharedPreferences.setMockInitialValues({});
+      final biometrics = SkyNestBiometrics.forTesting(
+        _FakeLocalAuthentication(
+          biometricHardware: true,
+          deviceCredential: true,
+          authenticationResult: false,
+        ),
+      );
+
+      expect(await biometrics.enable(), isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('skynest_biometric_app_lock'), isNull);
+    });
+
+    test('cancelled disable preserves the existing enabled setting', () async {
+      SharedPreferences.setMockInitialValues({
+        'skynest_biometric_app_lock': true,
+      });
+      final biometrics = SkyNestBiometrics.forTesting(
+        _FakeLocalAuthentication(
+          biometricHardware: true,
+          deviceCredential: true,
+          authenticationResult: false,
+        ),
+      );
+
+      await expectLater(biometrics.disable(), throwsA(isA<StateError>()));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('skynest_biometric_app_lock'), isTrue);
+    });
+
+    test('successful disable clears the persisted App Lock setting', () async {
+      SharedPreferences.setMockInitialValues({
+        'skynest_biometric_app_lock': true,
+      });
+      final biometrics = SkyNestBiometrics.forTesting(
+        _FakeLocalAuthentication(
+          biometricHardware: true,
+          deviceCredential: true,
+          authenticationResult: true,
+        ),
+      );
+
+      await biometrics.disable();
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('skynest_biometric_app_lock'), isFalse);
     });
   });
 }
