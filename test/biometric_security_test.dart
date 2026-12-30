@@ -186,5 +186,36 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('skynest_biometric_app_lock'), isFalse);
     });
+    test('platform failure while enabling leaves App Lock disabled', () async {
+      SharedPreferences.setMockInitialValues({});
+      final biometrics = SkyNestBiometrics.forTesting(
+        _FakeLocalAuthentication(
+          biometricHardware: true,
+          deviceCredential: true,
+          authenticationError: StateError('Authentication service unavailable'),
+        ),
+      );
+
+      expect(await biometrics.enable(), isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('skynest_biometric_app_lock'), isNull);
+    });
+
+    test('platform failure while disabling preserves the enabled setting', () async {
+      SharedPreferences.setMockInitialValues({
+        'skynest_biometric_app_lock': true,
+      });
+      final biometrics = SkyNestBiometrics.forTesting(
+        _FakeLocalAuthentication(
+          biometricHardware: true,
+          deviceCredential: true,
+          authenticationError: StateError('Authentication service unavailable'),
+        ),
+      );
+
+      await expectLater(biometrics.disable(), throwsA(isA<StateError>()));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('skynest_biometric_app_lock'), isTrue);
+    });
   });
 }
