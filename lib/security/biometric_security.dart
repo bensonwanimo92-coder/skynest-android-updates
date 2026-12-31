@@ -65,8 +65,16 @@ class SkyNestBiometrics {
 }
 
 class BiometricLockGate extends StatefulWidget {
-  const BiometricLockGate({super.key, required this.child});
+  const BiometricLockGate({
+    super.key,
+    required this.child,
+    this.biometrics,
+  });
+
   final Widget child;
+
+  @visibleForTesting
+  final SkyNestBiometrics? biometrics;
 
   @override
   State<BiometricLockGate> createState() => _BiometricLockGateState();
@@ -78,6 +86,9 @@ class _BiometricLockGateState extends State<BiometricLockGate> with WidgetsBindi
   bool _authenticating = false;
   bool _wentToBackground = false;
 
+  SkyNestBiometrics get _biometrics =>
+      widget.biometrics ?? _biometrics;
+
   @override
   void initState() {
     super.initState();
@@ -86,7 +97,7 @@ class _BiometricLockGateState extends State<BiometricLockGate> with WidgetsBindi
   }
 
   Future<void> _load() async {
-    final enabled = await SkyNestBiometrics.instance.enabled;
+    final enabled = await _biometrics.enabled;
     if (!mounted) return;
     setState(() {
       _locked = enabled;
@@ -100,7 +111,7 @@ class _BiometricLockGateState extends State<BiometricLockGate> with WidgetsBindi
     _authenticating = true;
     var ok = false;
     try {
-      ok = await SkyNestBiometrics.instance.authenticate();
+      ok = await _biometrics.authenticate();
     } finally {
       _authenticating = false;
     }
@@ -124,7 +135,7 @@ class _BiometricLockGateState extends State<BiometricLockGate> with WidgetsBindi
 
     if (state == AppLifecycleState.resumed && _wentToBackground && !_checking) {
       _wentToBackground = false;
-      SkyNestBiometrics.instance.enabled.then((enabled) {
+      _biometrics.enabled.then((enabled) {
         if (!mounted || !enabled) return;
         setState(() => _locked = true);
         _unlock();

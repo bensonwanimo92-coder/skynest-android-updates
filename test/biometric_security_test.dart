@@ -8,12 +8,15 @@ class _FakeLocalAuthentication extends LocalAuthentication {
     required this.biometricHardware,
     required this.deviceCredential,
     this.authenticationResult = true,
+    this.authenticationResults = const <bool>[],
     this.authenticationError,
-  });
+  }) : _authenticationResults = List<bool>.of(authenticationResults);
 
   final bool biometricHardware;
   final bool deviceCredential;
   final bool authenticationResult;
+  final List<bool> _authenticationResults;
+  int authenticationCalls = 0;
   final Object? authenticationError;
 
   @override
@@ -28,7 +31,11 @@ class _FakeLocalAuthentication extends LocalAuthentication {
     Iterable<dynamic> authMessages = const <dynamic>[],
     AuthenticationOptions options = const AuthenticationOptions(),
   }) async {
+    authenticationCalls++;
     if (authenticationError case final error?) throw error;
+    if (_authenticationResults.isNotEmpty) {
+      return _authenticationResults.removeAt(0);
+    }
     return authenticationResult;
   }
 }
@@ -119,6 +126,43 @@ void main() {
       );
 
       expect(await biometrics.authenticate(), isFalse);
+    });
+  });
+
+
+  group('SkyNest App Lock gate', () {
+    testWidgets('failed authentication stays locked and a later retry unlocks',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'skynest_biometric_app_lock': true,
+      });
+      final platform = _FakeLocalAuthentication(
+        biometricHardware: true,
+        deviceCredential: true,
+        authenticationResults: <bool>[false, true],
+      );
+      final biometrics = SkyNestBiometrics.forTesting(platform);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BiometricLockGate(
+            biometrics: biometrics,
+            child: const Text('Private dashboard'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('SkyNest is locked'), findsOneWidget);
+      expect(find.text('Private dashboard'), findsNothing);
+      expect(platform.authenticationCalls, 1);
+
+      await tester.tap(find.text('Unlock SkyNest'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Private dashboard'), findsOneWidget);
+      expect(find.text('SkyNest is locked'), findsNothing);
+      expect(platform.authenticationCalls, 2);
     });
   });
 
