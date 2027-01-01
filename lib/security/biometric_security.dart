@@ -87,7 +87,7 @@ class _BiometricLockGateState extends State<BiometricLockGate> with WidgetsBindi
   bool _wentToBackground = false;
 
   SkyNestBiometrics get _biometrics =>
-      widget.biometrics ?? _biometrics;
+      widget.biometrics ?? SkyNestBiometrics.instance;
 
   @override
   void initState() {

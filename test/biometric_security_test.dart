@@ -130,6 +130,25 @@ void main() {
   });
 
 
+  group('SkyNest App Lock default dependency', () {
+    testWidgets('uses the production biometric singleton when no test service is injected',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BiometricLockGate(
+            child: const Text('SkyNest dashboard'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('SkyNest dashboard'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('SkyNest App Lock gate', () {
     testWidgets('failed authentication stays locked and a later retry unlocks',
         (tester) async {
